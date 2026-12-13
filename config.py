@@ -40,7 +40,11 @@ class Settings:
     api_hash: str
     user_session_string: str | None
 
+    developer_username: str
+    start_banner_url: str
+
     alert_auto_delete_seconds: int
+    dup_link_pin_delete_seconds: int
     url_cache_ttl_seconds: int
     max_concurrent_checks: int
     max_bulk_file_bytes: int
@@ -65,12 +69,27 @@ class Settings:
         vt_key = os.getenv("VIRUSTOTAL_API_KEY", "").strip() or None
         gsb_key = os.getenv("GOOGLE_SAFE_BROWSING_API_KEY", "").strip() or None
 
+        dev_user = os.getenv("DEVELOPER_USERNAME", "@devilXpms").strip() or "@devilXpms"
+        if not dev_user.startswith("@"):
+            dev_user = f"@{dev_user}"
+
+        default_banner = (
+            "https://images.unsplash.com/photo-1550751827-4bd374c3f58b"
+            "?auto=format&fit=crop&w=1280&q=80"
+        )
+        banner_url = os.getenv("START_BANNER_URL", default_banner).strip() or default_banner
+
         return cls(
             bot_token=_require_str("BOT_TOKEN"),
             api_id=_require_int("API_ID", min_val=1),
             api_hash=_require_str("API_HASH"),
             user_session_string=user_session,
+            developer_username=dev_user,
+            start_banner_url=banner_url,
             alert_auto_delete_seconds=_require_int("ALERT_AUTO_DELETE_SECONDS", default=5, min_val=1),
+            dup_link_pin_delete_seconds=_require_int(
+                "DUP_LINK_PIN_DELETE_SECONDS", default=60, min_val=5
+            ),
             url_cache_ttl_seconds=_require_int("URL_CACHE_TTL_SECONDS", default=900, min_val=10),
             max_concurrent_checks=_require_int("MAX_CONCURRENT_CHECKS", default=10, min_val=1),
             max_bulk_file_bytes=_require_int("MAX_BULK_FILE_BYTES", default=2_097_152, min_val=1024),
